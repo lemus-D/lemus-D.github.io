@@ -15,7 +15,7 @@
   const FLASH_MS = 1100;       // how long the white page holds before fading
   const MAX_BODIES = 10;
 
-  let sys, W, H, dpr, S, SA, yaw = 0, yawTarget = 0, aim = null, flashUntil = 0;
+  let sys, W, H, dpr, S, yaw = 0, yawTarget = 0, aim = null, flashUntil = 0;
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = true;
   const dust = [];             // [x, y, z, vz, age]
@@ -56,7 +56,6 @@
     W = stage.clientWidth; H = stage.clientHeight;
     fit(cloud, cc); fit(ink, ic); fit(touch, tc);
     S = Math.min(W * 0.36, H * 0.42) / sys.extent;    // cloud view
-    SA = Math.min(W * 0.42, H * 0.9) / sys.extent;    // flash view, sized to sweep across the name
   }
 
   function project(x, y, z) {
@@ -65,10 +64,14 @@
     const f = 5 / (5 + pz);
     return [W / 2 + cx * S * f, H * 0.44 + py * S * f, f];
   }
-  // Screen point back onto the tilted orbital plane (near enough for aiming)
+  // Exact inverse of project() for points on the orbital plane (z = 0), so a
+  // body lands exactly where you pressed.
   function toWorld(sx, sy) {
-    const cx = (sx - W / 2) / S, py = (sy - H * 0.44) / S / Math.cos(PITCH);
-    return [cx * Math.cos(-yaw) - py * Math.sin(-yaw), cx * Math.sin(-yaw) + py * Math.cos(-yaw)];
+    const u = (sx - W / 2) / S, v = (sy - H * 0.44) / S;
+    const cy = (5 * v) / (5 * Math.cos(PITCH) - v * Math.sin(PITCH));
+    const f = 5 / (5 + cy * Math.sin(PITCH));
+    const cx = u / f;
+    return [cx * Math.cos(yaw) + cy * Math.sin(yaw), -cx * Math.sin(yaw) + cy * Math.cos(yaw)];
   }
 
   function throwBody(d) {
@@ -115,21 +118,27 @@
     cc.globalAlpha = 1;
   }
 
-  // Drawn white; mix-blend-mode: difference makes it black on paper and white on the letters.
+  // The flash uses the same camera as the cloud, so every body and trail sits
+  // exactly where it was a moment before. Drawn white; mix-blend-mode:
+  // difference makes it black on paper and white on the letters.
   function drawInk() {
     ic.clearRect(0, 0, W, H);
     ic.strokeStyle = '#fff'; ic.lineWidth = 2; ic.lineCap = ic.lineJoin = 'round';
     for (const b of sys.bodies) {
       const t = b.trail; if (t.length < 4) continue;
-      ic.beginPath(); ic.moveTo(W / 2 + t[0] * SA, H / 2 + t[1] * SA);
-      for (let i = 2; i < t.length; i += 2) ic.lineTo(W / 2 + t[i] * SA, H / 2 + t[i + 1] * SA);
+      ic.beginPath();
+      for (let i = 0; i < t.length; i += 2) {
+        const [x, y] = project(t[i], t[i + 1], 0);
+        i ? ic.lineTo(x, y) : ic.moveTo(x, y);
+      }
       ic.stroke();
     }
     const last = sys.bodies.length - 1;
     sys.bodies.forEach((b, i) => {
-      const r = Math.max(14, Math.min(40, 16 * Math.cbrt(b.mass))) * (W < 700 ? 0.6 : 1);
+      const [x, y, f] = project(b.x, b.y, 0);
+      const r = Math.max(9, 0.06 * Math.cbrt(b.mass) * sys.extent * S * f);   // same size as the cloud sphere
       ic.fillStyle = i === last && last >= sys.preset.bodies.length ? '#00d5eb' : '#fff'; // newest reads as red
-      ic.beginPath(); ic.arc(W / 2 + b.x * SA, H / 2 + b.y * SA, r, 0, 7); ic.fill();
+      ic.beginPath(); ic.arc(x, y, r, 0, 7); ic.fill();
     });
   }
 

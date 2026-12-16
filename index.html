@@ -4,219 +4,178 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Darwin Lemus</title>
-<meta name="description" content="Darwin Lemus — computer science student at UNC Chapel Hill and computer vision engineer at Blue Sky Robotics.">
-<meta name="theme-color" content="#fbfbfa">
+<meta name="description" content="Darwin Lemus. Computer science at UNC Chapel Hill, computer vision at Blue Sky Robotics, and a three-body simulation you can play with.">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<main class="page">
+<header class="top wrap">
+  <h1>Darwin Lemus</h1>
+  <p class="lede">
+    I study CS at UNC Chapel Hill and do computer vision at Blue Sky Robotics. Most of
+    what I build either looks at the world through a camera or simulates something
+    moving. The gravity sim below is one of those, ported from C++. Go ahead and break it.
+  </p>
+  <p class="top-links">
+    <a href="mailto:lemus@unc.edu">lemus@unc.edu</a>
+    <a href="https://github.com/lemus-D">github.com/lemus-D</a>
+  </p>
+</header>
 
-  <header class="intro">
-    <h1>Darwin Lemus</h1>
-    <p>
-      Computer science at UNC Chapel Hill, class of 2028. Computer vision and AI engineer at
-      Blue Sky Robotics. I like building things that see and move: vision systems, robots,
-      physics simulations, and lately small games that run in a browser.
+<!-- The simulation ------------------------------------------------------->
+<figure class="sim">
+  <div class="sim-plate">
+    <canvas id="sim-canvas" aria-label="Interactive three-body gravity simulation"></canvas>
+
+    <dl class="readout">
+      <div><dt>t</dt><dd id="ro-t">0.00</dd></div>
+      <div><dt>energy error</dt><dd id="ro-drift">0</dd></div>
+      <div><dt>separation</dt><dd id="ro-div">—</dd></div>
+      <div><dt>bodies</dt><dd id="ro-n">3</dd></div>
+    </dl>
+
+    <div class="plot">
+      <canvas id="sim-plot" aria-hidden="true"></canvas>
+      <span id="ro-plot-label">energy error (log)</span>
+    </div>
+  </div>
+
+  <div class="sim-bar">
+    <div id="sim-presets" class="sim-tabs" role="group" aria-label="Presets"></div>
+    <div class="sim-controls">
+      <button type="button" id="sim-chaos" class="sim-btn sim-btn-chaos">Chaos test</button>
+      <button type="button" id="sim-speed" class="sim-btn" aria-label="Playback speed">1×</button>
+      <button type="button" id="sim-play" class="sim-btn">Pause</button>
+      <button type="button" id="sim-reset" class="sim-btn">Reset</button>
+    </div>
+  </div>
+
+  <figcaption>
+    <p id="sim-blurb"></p>
+    <p class="how">
+      <span class="how-mouse">Click to drop a body in, or drag back and let go to fling one.</span>
+      <span class="how-touch">Tap to drop a body in. Hold for a moment, then drag, to fling one.</span>
+      The chaos test runs a second copy, drawn as white rings, with one body moved by
+      0.00001. On the periodic orbits the copies stay together. Anywhere else the gap
+      grows until the two have nothing to do with each other. Energy error is how far the
+      integrator has drifted from the energy it started with. It should stay near zero; drop a
+      body right next to another and you'll watch it jump, because a fixed time step can't
+      keep up with a really close pass.
     </p>
-    <ul class="intro-links">
-      <li><a href="mailto:lemus@unc.edu">lemus@unc.edu</a></li>
-      <li><a href="https://github.com/lemus-D">GitHub</a></li>
+  </figcaption>
+</figure>
+
+<main class="wrap">
+
+  <section class="block">
+    <h2>Now</h2>
+    <ul class="now">
+      <li><span class="when">2026–</span><span>Computer vision &amp; AI engineer at Blue Sky Robotics</span></li>
+      <li><span class="when">2024–28</span><span>CS at UNC Chapel Hill, on the Gates and Robert B. Williamson scholarships</span></li>
+      <li><span class="when">Build season</span><span>Helping my old high school's robotics team in New York through build season</span></li>
+      <li><span class="when">Always</span><span>Automating whatever I can in my dad's business</span></li>
     </ul>
-  </header>
-
-  <!-- Simulation ----------------------------------------------------------->
-  <figure class="sim">
-    <div class="sim-plate">
-      <canvas id="sim-canvas" aria-label="Interactive three-body gravity simulation"></canvas>
-    </div>
-    <div class="sim-bar">
-      <div id="sim-presets" class="sim-tabs" role="group" aria-label="Simulation presets"></div>
-      <div class="sim-controls">
-        <button type="button" id="sim-play" class="sim-btn">Pause</button>
-        <button type="button" id="sim-reset" class="sim-btn">Reset</button>
-      </div>
-    </div>
-    <figcaption>
-      <span id="sim-blurb"></span>
-      <span class="hint">Live three-body simulation, Verlet integration, running in your browser. Drag on it to fling in another body.</span>
-    </figcaption>
-  </figure>
-
-  <!-- Experience ----------------------------------------------------------->
-  <section id="experience">
-    <h2>Experience</h2>
-    <ol class="rows">
-      <li class="row">
-        <span class="row-date">Mar 2026 –</span>
-        <div class="row-body">
-          <h3>Computer Vision &amp; AI Engineer, Blue Sky Robotics</h3>
-          <p>Building the vision and AI systems behind the company's robotics product.</p>
-        </div>
-      </li>
-      <li class="row">
-        <span class="row-date">Ongoing</span>
-        <div class="row-body">
-          <h3>Family business</h3>
-          <p>Help my dad run it, and automate the parts that shouldn't need a person.</p>
-        </div>
-      </li>
-      <li class="row">
-        <span class="row-date">Ongoing</span>
-        <div class="row-body">
-          <h3>Robotics mentor, my old high school in New York</h3>
-          <p>Go back during build season to help the team, mostly on the code.</p>
-        </div>
-      </li>
-      <li class="row">
-        <span class="row-date">Aug 2024 –</span>
-        <div class="row-body">
-          <h3>B.S. Computer Science, UNC Chapel Hill</h3>
-          <p>Gates Scholar and Robert B. Williamson Scholar. Class of 2028.</p>
-        </div>
-      </li>
-    </ol>
   </section>
 
-  <!-- Projects ------------------------------------------------------------->
-  <section id="projects">
+  <section class="block">
     <h2>Projects</h2>
-    <ol class="rows">
+    <div class="projects">
 
-      <li class="row">
-        <span class="row-date">Dec 2026</span>
-        <div class="row-body">
-          <h3><a href="https://lemus-d.github.io/DarwinCars/">DarwinCars</a></h3>
-          <p>A 3D kart racer that runs in the browser on phones and computers. Race the CPU, or
-          share a four-letter room code and race friends anywhere. The host's tab runs the race
-          and guests send only button presses, so nobody can cheat; your own kart is predicted
-          locally so steering stays instant.</p>
-          <p class="row-meta">three.js · WebRTC · PeerJS · Cloudflare Workers ·
-            <a href="https://lemus-d.github.io/DarwinCars/">Play</a> ·
-            <a href="https://github.com/lemus-D/DarwinCars">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://lemus-d.github.io/DarwinCars/">DarwinCars</a> <span class="when">2026</span></h3>
+        <p>Kart racer that runs in the browser. Make a room, send your friends the four-letter
+        code, and race from phones or laptops. The host's tab runs all the physics and
+        everyone else only sends button presses, so every screen agrees and cheating doesn't
+        get you anywhere.</p>
+        <p class="links"><a class="go" href="https://lemus-d.github.io/DarwinCars/">Play it</a> <a href="https://github.com/lemus-D/DarwinCars">Code</a> <span class="stack">three.js, WebRTC</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Sep 2026</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/OfflineGames">OfflineGames</a></h3>
-          <p>Small games built as installable web apps: a service worker caches everything, so
-          once installed they run with no connection. Three playable so far (Sharky, Apex,
-          Yes-General), each checked against a written quality bar before it counts as done.</p>
-          <p class="row-meta">JavaScript · PWA · Service workers ·
-            <a href="https://github.com/lemus-D/OfflineGames">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/clashBot">clashBot</a> <span class="when">2026</span></h3>
+        <p>Plays Clash Royale by watching the screen. A detection model plus some HUD reading
+        turns each frame into game state, and a policy trained on my own recorded matches
+        decides which card to play and where.</p>
+        <p class="links"><a href="https://github.com/lemus-D/clashBot">Code</a> <span class="stack">PyTorch, OpenCV, Roboflow</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Apr 2026</span>
-        <div class="row-body">
-          <h3><a href="https://lemus-d.github.io/ARPosters/">AR Posters</a></h3>
-          <p>Point a phone at a printed research poster and 3D models and video play on top of
-          it. Built as a template so anyone presenting can drop in their own assets.</p>
-          <p class="row-meta">A-Frame · MindAR · WebXR ·
-            <a href="https://lemus-d.github.io/ARPosters/">Demo</a> ·
-            <a href="https://github.com/lemus-D/ARPosters">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/OfflineGames">OfflineGames</a> <span class="when">2026</span></h3>
+        <p>Small games you install from the browser that keep working with no internet.
+        Sharky, Apex and Yes-General are playable so far.</p>
+        <p class="links"><a href="https://github.com/lemus-D/OfflineGames">Code</a> <span class="stack">JavaScript, service workers</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Jan 2026</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/clashBot">clashBot</a></h3>
-          <p>Plays Clash Royale from the screen. A vision pipeline reads units, elixir, tower HP
-          and the clock, exposes them through an observation / action / reward interface, and an
-          imitation-learning policy trained on my recorded matches picks the moves.</p>
-          <p class="row-meta">Python · PyTorch · OpenCV · Roboflow ·
-            <a href="https://github.com/lemus-D/clashBot">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://lemus-d.github.io/ARPosters/">AR Posters</a> <span class="when">2026</span></h3>
+        <p>Point your phone at a printed research poster and 3D models and video show up on
+        it. Set up as a template so other presenters can swap in their own stuff.</p>
+        <p class="links"><a class="go" href="https://lemus-d.github.io/ARPosters/">Try it</a> <a href="https://github.com/lemus-D/ARPosters">Code</a> <span class="stack">A-Frame, MindAR</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Dec 2025</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/3BodyProblem">Three Body Problem</a></h3>
-          <p>A gravity simulator with a position-Verlet integrator written from scratch. Seven
-          presets, four of them exact periodic orbits. The one at the top of this page is the
-          same physics ported to JavaScript.</p>
-          <p class="row-meta">C++ · raylib ·
-            <a href="https://github.com/lemus-D/3BodyProblem">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/3BodyProblem">Three Body Problem</a> <span class="when">2025</span></h3>
+        <p>The C++ original of the sim up top. The Verlet integrator and the presets are the
+        same; this page just runs them in JavaScript.</p>
+        <p class="links"><a href="https://github.com/lemus-D/3BodyProblem">Code</a> <span class="stack">C++, raylib</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Oct 2025</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/HackNC2025">HackNC 2025</a></h3>
-          <p>A web app that reads images and documents and summarizes them with Gemini. Built
-          over one hackathon weekend.</p>
-          <p class="row-meta">Python · Flask · Gemini API ·
-            <a href="https://github.com/lemus-D/HackNC2025">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/HackNC2025">HackNC 2025</a> <span class="when">2025</span></h3>
+        <p>Weekend hackathon build. Upload images or documents and Gemini gives you back what's
+        in them and a summary.</p>
+        <p class="links"><a href="https://github.com/lemus-D/HackNC2025">Code</a> <span class="stack">Flask, Gemini</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Sep 2025</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/CDC2025">Carolina Data Challenge</a></h3>
-          <p>Regression and machine-learning models on business data, with the full analysis
-          notebook in the repo.</p>
-          <p class="row-meta">Python · pandas · scikit-learn ·
-            <a href="https://github.com/lemus-D/CDC2025">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/CDC2025">Carolina Data Challenge</a> <span class="when">2025</span></h3>
+        <p>My first data competition. Regression and ML models on business data, notebook
+        included.</p>
+        <p class="links"><a href="https://github.com/lemus-D/CDC2025">Code</a> <span class="stack">pandas, scikit-learn</span></p>
+      </article>
 
-      <li class="row">
-        <span class="row-date">Mar 2025</span>
-        <div class="row-body">
-          <h3><a href="https://github.com/lemus-D/Yolo-human-detector">YOLO Human Detector</a></h3>
-          <p>Person detection on a live webcam stream that sends a Telegram alert, with the
-          frame attached, when someone walks in.</p>
-          <p class="row-meta">Python · YOLOv5 · PyTorch ·
-            <a href="https://github.com/lemus-D/Yolo-human-detector">Source</a></p>
-        </div>
-      </li>
+      <article class="project">
+        <h3><a href="https://github.com/lemus-D/Yolo-human-detector">YOLO Human Detector</a> <span class="when">2025</span></h3>
+        <p>Webcam person detector that sends a Telegram message with the photo when someone
+        walks into frame.</p>
+        <p class="links"><a href="https://github.com/lemus-D/Yolo-human-detector">Code</a> <span class="stack">YOLOv5</span></p>
+      </article>
 
-    </ol>
+    </div>
+
+    <details class="more">
+      <summary>Smaller stuff</summary>
+      <ul>
+        <li><a href="https://github.com/lemus-D/577Assn1">Panorama stitching</a> SIFT and RANSAC, for a class</li>
+        <li><a href="https://github.com/lemus-D/Nerd-Nest">Nerd-Nest</a> AR on an office door plate</li>
+        <li><a href="https://lemus-d.github.io/researchPosterDemo/">researchPosterDemo</a> first try at AR Posters</li>
+        <li><a href="https://lemus-d.github.io/demo/">demo</a> A-Frame and MindAR sandbox</li>
+        <li><a href="https://lemus-d.github.io/EELabDemos/">EELabDemos</a> AR demos for EE labs</li>
+        <li><a href="https://lemus-d.github.io/SN020/">SN020</a> class site</li>
+        <li><a href="https://github.com/lemus-D/signAlphabetInterpriter">signAlphabetInterpriter</a> sign-language alphabet recognition</li>
+        <li><a href="https://github.com/lemus-D/Control-Script">Control-Script</a> image-recognition automation</li>
+      </ul>
+    </details>
   </section>
 
-  <!-- Smaller things ------------------------------------------------------->
-  <section id="other">
-    <h2>Smaller things</h2>
-    <ul class="small-list">
-      <li><span class="row-date">Sep 2026</span><a href="https://github.com/lemus-D/577Assn1">Panorama stitching</a><span class="note">SIFT features and RANSAC homographies, coursework</span></li>
-      <li><span class="row-date">Sep 2026</span><a href="https://github.com/lemus-D/Nerd-Nest">Nerd-Nest</a><span class="note">AR on an office door plate</span></li>
-      <li><span class="row-date">May 2026</span><a href="https://lemus-d.github.io/demo/">demo</a><span class="note">A-Frame / MindAR sandbox</span></li>
-      <li><span class="row-date">Apr 2026</span><a href="https://lemus-d.github.io/researchPosterDemo/">researchPosterDemo</a><span class="note">First AR poster prototype</span></li>
-      <li><span class="row-date">Mar 2026</span><a href="https://lemus-d.github.io/SN020/">SN020</a><span class="note">Coursework site</span></li>
-      <li><span class="row-date">Jan 2026</span><a href="https://lemus-d.github.io/EELabDemos/">EELabDemos</a><span class="note">AR demos for EE labs</span></li>
-      <li><span class="row-date">Jan 2026</span><a href="https://github.com/lemus-D/signAlphabetInterpriter">signAlphabetInterpriter</a><span class="note">Sign-language alphabet recognition</span></li>
-      <li><span class="row-date">Dec 2024</span><a href="https://github.com/lemus-D/Control-Script">Control-Script</a><span class="note">Image-recognition automation</span></li>
-    </ul>
-  </section>
-
-  <!-- About ---------------------------------------------------------------->
-  <section id="about">
+  <section class="block">
     <h2>About</h2>
-    <p>
-      I'm first generation; my parents came from El Salvador and Guatemala and I grew up in
-      New York. I'll probably pair computer science with engineering, physics, or math, and
-      I haven't picked which because I'd rather keep learning in several directions at once.
-      Away from a screen I train jiu-jitsu, lift, cook, and walk more than is strictly
-      necessary.
-    </p>
-    <p>
-      Open to internships. Email is the fastest way to reach me:
-      <a href="mailto:lemus@unc.edu">lemus@unc.edu</a>.
-    </p>
+    <div class="about">
+      <p>My parents came from El Salvador and Guatemala and I grew up in New York. I'm the
+      first in my family to go to college. I'll probably add engineering, physics or math to
+      the CS degree; I keep putting off choosing.</p>
+      <p>Off the computer: jiu-jitsu, lifting, cooking, and long walks.</p>
+      <p>I'm looking for internships. Email is the best way to reach me:
+      <a href="mailto:lemus@unc.edu">lemus@unc.edu</a>.</p>
+    </div>
   </section>
 
 </main>
 
-<footer class="footer">
-  <p>© <span id="year">2026</span> Darwin Lemus</p>
-</footer>
+<footer class="wrap foot">© <span id="year">2026</span> Darwin Lemus</footer>
 
 <script src="sim.js"></script>
 <script src="script.js"></script>

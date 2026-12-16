@@ -18,8 +18,8 @@ a { color: inherit; }
 #cloud, #ink, #touch { position: absolute; inset: 0; width: 100%; height: 100%; }
 #touch { touch-action: pan-y; cursor: crosshair; }
 
-.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .7s ease-out; }
-.flash.on { opacity: 1; transition: none; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .45s cubic-bezier(.4, 0, .2, 1); }
+.flash.on { opacity: 1; transition: opacity .09s ease-out; }
 .name {
   position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%); padding: 0 2vw;
   font-size: 21.5vw; line-height: .8; font-weight: 900; font-stretch: 62%; letter-spacing: -0.02em;
@@ -51,7 +51,8 @@ a { color: inherit; }
 .info a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .info .sep { color: #555; }
 
-.stage.lit .info, .stage.lit .hud, .stage.lit .presets button { color: var(--ink); }
+.info, .hud, .presets button { transition: color .3s ease; }
+.stage.lit .info, .stage.lit .hud, .stage.lit .presets button { color: var(--ink); transition-duration: .09s; }
 
 /* --- Below the hero: plain white ------------------------------------- */
 
@@ -112,5 +113,5 @@ footer { max-width: 860px; margin: 0 auto; padding: 72px 24px 48px; color: #999;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flash { transition: none; }
+  .flash, .flash.on { transition: none; }
 }

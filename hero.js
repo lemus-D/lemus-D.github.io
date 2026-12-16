@@ -12,7 +12,7 @@
   const presetBar = document.getElementById('presets');
 
   const PITCH = 0.72;          // tilt of the orbital plane away from the viewer
-  const FLASH_MS = 1100;       // how long the white page holds before fading
+  const FLASH_MS = 650;        // how long the white page holds before fading
   const MAX_BODIES = 10;
 
   let sys, W, H, dpr, S, yaw = 0, yawTarget = 0, aim = null, flashUntil = 0;
@@ -158,7 +158,7 @@
     if (visible) {
       yaw += (yawTarget - yaw) * 0.03;
       drawCloud();
-      if (flashUntil && now < flashUntil + 800) drawInk();
+      if (flashUntil && now < flashUntil + 500) drawInk();
       if (flashUntil && now > flashUntil && flash.classList.contains('on')) {
         flash.classList.remove('on'); stage.classList.remove('lit');
       }

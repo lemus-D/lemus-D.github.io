@@ -50,7 +50,7 @@
   .memos { padding: 90px 5vw 120px; max-width: 1180px; margin: 0 auto; }
   .memos h2 { font-family: "Silkscreen", monospace; font-size: clamp(28px, 4vw, 44px); margin: 0 0 6px; }
   .memos .sub { margin: 0 0 40px; color: #6b6358; max-width: 520px; }
-  .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 26px; max-width: 900px; }
+  .deck { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 26px; max-width: 720px; }
   @media (max-width: 1100px) { .deck { grid-template-columns: repeat(3, 1fr); } }
   .card {
     position: relative; aspect-ratio: 3 / 4.4; background: var(--cream); border: 0; padding: 0; cursor: pointer;
@@ -196,10 +196,6 @@ const MEMOS = [
     body: ['Point a phone at a printed research poster and 3D models and video show up on top of it.',
            'I set it up as a template, so anyone presenting can drop in their own models and clips without touching the tracking code.'],
     draw: (c, R) => { R(0,0,48,66,'#d8cbb0'); R(6,18,30,40,P.cream); R(9,22,24,3,P.ink); for(let y=28;y<54;y+=4)R(9,y,20,1,P.grey); R(24,30,18,30,P.ink); R(26,32,14,24,P.teal); R(29,40,8,8,P.orange); R(31,38,8,2,P.yellow); R(37,40,2,8,P.red); } },
-  { id: 'OfflineGames', title: 'No Signal Needed', year: '2026', code: 'https://github.com/lemus-D/OfflineGames',
-    body: ['Small games you install from the browser that keep working with no internet. Sharky, Apex and Yes-General are playable.',
-           'Each one is a web app with a service worker that caches everything on the first load, and none of them counts as done until it passes a written quality bar.'],
-    draw: (c, R) => { R(0,0,48,66,P.teal); R(8,34,32,16,P.ink); R(10,36,28,12,P.deep); R(14,40,6,2,P.cream);R(16,38,2,6,P.cream); R(30,39,3,3,P.red);R(34,42,3,3,P.yellow); for(let i=0;i<3;i++){R(18-i*3,26-i*3,12+i*6,1,P.cream);} R(14,18,22,2,P.red); } },
   { id: 'YOLO Human Detector', title: 'Someone\'s Here', dark: true, year: '2025', code: 'https://github.com/lemus-D/Yolo-human-detector',
     body: ['My first detector on a live camera: YOLOv5 on a webcam stream.',
            'When a person walks into frame it sends me a Telegram message with the photo attached.'],

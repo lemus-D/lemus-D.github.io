@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup C · Memos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=DM+Serif+Display&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+  :root {
+    --night: #1b1f3b; --deep: #262b55; --cream: #f4ecd8; --ink: #23202b;
+    --orange: #ff7f3f; --teal: #3fc1c9; --yellow: #ffd23f; --red: #e84855; --green: #7bd389;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { background: var(--cream); color: var(--ink); font-family: "IBM Plex Sans", sans-serif; }
+  .px { font-family: "Silkscreen", monospace; }
+  a { color: inherit; }
+
+  /* Pixel sky */
+  .sky { position: relative; height: 100svh; min-height: 560px; background: var(--night); overflow: hidden; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: pan-y; cursor: crosshair; }
+  .tagline { position: absolute; top: 22px; left: 0; right: 0; text-align: center; color: var(--cream); font-size: clamp(12px, 1.5vw, 18px); text-shadow: 2px 2px 0 #000; pointer-events: none; }
+  .title { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+  .title h1 {
+    margin: 0; font-family: "Silkscreen", monospace; font-weight: 700; color: var(--cream);
+    font-size: clamp(46px, 9vw, 120px); line-height: .92; letter-spacing: .02em;
+    text-shadow: 4px 4px 0 var(--red), 8px 8px 0 #000;
+  }
+  .title .rule { margin: 18px auto 0; color: var(--yellow); font-size: clamp(12px, 1.4vw, 16px); }
+  .play {
+    position: absolute; left: 50%; top: 66%; transform: translateX(-50%);
+    font-family: "Silkscreen", monospace; font-size: clamp(20px, 2.4vw, 30px); font-weight: 700;
+    background: var(--orange); color: var(--cream); border: 0; padding: 12px 34px 14px;
+    box-shadow: inset -4px -4px 0 #c4501b, inset 4px 4px 0 #ffb085, 4px 4px 0 #000; cursor: pointer;
+  }
+  .play:active { transform: translate(calc(-50% + 2px), 2px); box-shadow: inset -4px -4px 0 #c4501b, 2px 2px 0 #000; }
+  .skip { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: var(--cream); font-size: 12px; }
+  .skip a { background: var(--teal); color: var(--night); padding: 6px 12px; text-decoration: none; box-shadow: 3px 3px 0 #000; margin-left: 8px; }
+  .hud { position: absolute; top: 56px; left: 16px; color: var(--yellow); font-size: 11px; line-height: 1.7; text-shadow: 1px 1px 0 #000; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .playing .hud { opacity: 1; }
+  .playing .title, .playing .play { opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .presets { position: absolute; bottom: 60px; left: 0; right: 0; display: none; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 0 12px; }
+  .playing .presets { display: flex; }
+  .presets button { font-family: "Silkscreen", monospace; font-size: 12px; background: var(--deep); color: var(--cream); border: 0; padding: 6px 10px; box-shadow: 3px 3px 0 #000; cursor: pointer; }
+  .presets button.on { background: var(--yellow); color: var(--night); }
+
+  /* Memos */
+  .memos { padding: 90px 5vw 120px; max-width: 1180px; margin: 0 auto; }
+  .memos h2 { font-family: "Silkscreen", monospace; font-size: clamp(28px, 4vw, 44px); margin: 0 0 6px; }
+  .memos .sub { margin: 0 0 40px; color: #6b6358; max-width: 520px; }
+  .deck { display: grid; grid-template-columns: repeat(6, 1fr); gap: 34px 26px; }
+  @media (max-width: 1100px) { .deck { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    position: relative; aspect-ratio: 3 / 4.4; background: var(--cream); border: 0; padding: 0; cursor: pointer;
+    box-shadow: 0 0 0 3px var(--ink), 6px 6px 0 3px var(--ink); transition: transform .15s;
+  }
+  .card:nth-child(odd) { transform: rotate(-1.6deg); } .card:nth-child(even) { transform: rotate(1.3deg); }
+  .card:hover { transform: translateY(-6px) rotate(0); }
+  .card canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .card .ctitle { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-family: "DM Serif Display", serif; font-size: 21px; line-height: 1; color: var(--ink); padding: 0 8px; }
+  .card.dark .ctitle { color: var(--cream); text-shadow: 2px 2px 0 #000; }
+  .card .cno { position: absolute; bottom: 8px; right: 10px; font-family: "Silkscreen", monospace; font-size: 11px; color: var(--cream); text-shadow: 1px 1px 0 #000; }
+
+  /* Open memo */
+  .viewer { position: fixed; inset: 0; background: rgba(27,31,59,.92); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .viewer.open { display: flex; }
+  .sheet { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 420px); gap: 34px; align-items: center; color: var(--cream); }
+  .sheet .big { box-shadow: 0 0 0 4px #000, 10px 10px 0 4px #000; transform: none !important; cursor: default; }
+  .sheet h3 { font-family: "DM Serif Display", serif; font-size: 40px; font-weight: 400; margin: 0 0 12px; line-height: 1; }
+  .sheet .meta { font-family: "Silkscreen", monospace; font-size: 12px; color: var(--yellow); margin-bottom: 16px; }
+  .sheet p { line-height: 1.6; margin: 0 0 14px; }
+  .sheet .links a { font-family: "Silkscreen", monospace; font-size: 13px; background: var(--orange); color: var(--cream); padding: 6px 12px; text-decoration: none; box-shadow: 3px 3px 0 #000; margin-right: 10px; display: inline-block; margin-top: 6px; }
+  .nav { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
+  .nav button { font-family: "Silkscreen", monospace; font-size: 16px; width: 48px; height: 44px; border: 0; background: var(--cream); color: var(--ink); box-shadow: 3px 3px 0 #000; cursor: pointer; }
+  .nav .close { width: auto; padding: 0 14px; font-size: 12px; }
+
+  footer { text-align: center; padding: 0 20px 50px; color: #6b6358; font-size: 14px; }
+
+  @media (max-width: 700px) {
+    .deck { grid-template-columns: repeat(2, 1fr); gap: 24px 18px; }
+    .card .ctitle { font-size: 17px; }
+    .sheet { grid-template-columns: 1fr; gap: 18px; max-height: 84vh; overflow: auto; padding-bottom: 60px; }
+    .sheet .big { width: 150px; margin: 0 auto; }
+    .sheet h3 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="sky" id="skywrap">
+  <canvas id="sky" aria-label="Pixel-art gravity simulation"></canvas>
+  <div class="tagline px">computer vision · robotics · simulations</div>
+  <div class="title"><h1>Darwin<br>Lemus</h1><div class="rule px">— portfolio —</div></div>
+  <button class="play" id="play">Play</button>
+  <div class="hud px" id="hud"></div>
+  <div class="presets" id="presets"></div>
+  <div class="skip px">No time to play?<a href="#memos">Read the memos</a></div>
+</section>
+
+<section class="memos" id="memos">
+  <h2>#memos</h2>
+  <p class="sub">One card per project. Open one for the short version of what I built and what I learned doing it.</p>
+  <div class="deck" id="deck"></div>
+</section>
+
+<footer>CS at UNC Chapel Hill · computer vision at Blue Sky Robotics · <a href="mailto:lemus@unc.edu">lemus@unc.edu</a> · <a href="https://github.com/lemus-D">GitHub</a></footer>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+  <div class="nav"><button id="prev" aria-label="Previous memo">‹</button><button class="close" id="close">#memos</button><button id="next" aria-label="Next memo">›</button></div>
+</div>
+
+<script src="../sim.js"></script>
+<script src="common.js"></script>
+<script>
+const P = { night: '#1b1f3b', deep: '#262b55', cream: '#f4ecd8', ink: '#23202b', orange: '#ff7f3f', teal: '#3fc1c9', yellow: '#ffd23f', red: '#e84855', green: '#7bd389', grey: '#8b8d98', dgreen: '#3f8f5a', blue: '#4b7bd3', brown: '#8a5a3c' };
+
+/* ---------- pixel sky ---------- */
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+let sys = makeSystem(0), PX, W, H, S;
+const stars = Array.from({ length: 140 }, () => [Math.random(), Math.random(), Math.random() < .2]);
+const BODY_COLORS = [P.orange, P.teal, P.yellow, P.red, P.green, P.cream];
+function resize() {
+  PX = innerWidth < 700 ? 3 : 4;                 // one art pixel = 3-4 screen pixels
+  W = Math.ceil(cv.clientWidth / PX); H = Math.ceil(cv.clientHeight / PX);
+  cv.width = W; cv.height = H;
+  S = Math.min(W, H) * 0.36 / sys.extent;
+}
+addEventListener('resize', resize); resize();
+bindFling(cv, () => sys, (x, y) => [(x / PX - W / 2) / S, (y / PX - H / 2) / S]);
+
+function disc(x, y, r, c) {
+  ctx.fillStyle = c;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r * .6) ctx.fillRect(Math.round(x + dx), Math.round(y + dy), 1, 1);
+}
+let tick = 0;
+function frame() {
+  tick++;
+  advance(sys);
+  for (const b of sys.bodies) { b.trail.push(b.x, b.y); if (b.trail.length > 1200) b.trail.splice(0, 2); }
+  ctx.fillStyle = P.night; ctx.fillRect(0, 0, W, H);
+  for (const [sx, sy, tw] of stars) { ctx.fillStyle = tw && (tick >> 4) % 2 ? P.deep : P.cream; ctx.fillRect(Math.floor(sx * W), Math.floor(sy * H), 1, 1); }
+  sys.bodies.forEach((b, i) => {
+    ctx.fillStyle = BODY_COLORS[i % BODY_COLORS.length];
+    const t = b.trail;
+    for (let k = 0; k < t.length; k += 6) {            // dotted trail, every third sample
+      const x = Math.round(W / 2 + t[k] * S), y = Math.round(H / 2 + t[k + 1] * S);
+      if ((x + y) % 2 === 0 || k > t.length - 120) ctx.fillRect(x, y, 1, 1);
+    }
+  });
+  sys.bodies.forEach((b, i) => {
+    const x = W / 2 + b.x * S, y = H / 2 + b.y * S, r = Math.round(2 + Math.cbrt(b.mass) * 1.4);
+    disc(x + 1, y + 1, r, '#000'); disc(x, y, r, BODY_COLORS[i % BODY_COLORS.length]);
+    ctx.fillStyle = P.cream; ctx.fillRect(Math.round(x - r / 2), Math.round(y - r / 2), 1, 1);
+  });
+  document.getElementById('hud').innerHTML = `${sys.preset.name}<br>t ${sys.t.toFixed(1)}<br>bodies ${sys.bodies.length}/10<br>drag to throw a planet`;
+  requestAnimationFrame(frame);
+}
+frame();
+
+const wrap = document.getElementById('skywrap'), presets = document.getElementById('presets');
+document.getElementById('play').addEventListener('click', () => wrap.classList.add('playing'));
+PRESETS.forEach((p, i) => {
+  const b = document.createElement('button'); b.textContent = p.name; if (!i) b.className = 'on';
+  b.onclick = () => { sys = makeSystem(i); resize(); presets.querySelectorAll('button').forEach(x => x.className = ''); b.className = 'on'; };
+  presets.appendChild(b);
+});
+
+/* ---------- memo covers, drawn at 48x64 ---------- */
+function cover(canvas, draw) {
+  canvas.width = 48; canvas.height = 66;
+  const c = canvas.getContext('2d');
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  draw(c, R);
+}
+const MEMOS = [
+  { id: 'DarwinCars', title: 'Race Night', dark: true, year: '2026', play: 'https://lemus-d.github.io/DarwinCars/', code: 'https://github.com/lemus-D/DarwinCars',
+    body: ['A kart racer that runs in the browser. Make a room, send friends the four-letter code, and race from phones or laptops.',
+           'The host\'s tab is the server. Guests only send button presses; the host moves every kart, settles every item hit and sends snapshots 20 times a second. Your own kart is predicted locally so steering doesn\'t lag.'],
+    draw: (c, R) => { R(0,0,48,66,P.deep); R(0,30,48,36,P.dgreen); for (let y=34;y<62;y++){const w=Math.round(20*Math.sqrt(1-((y-48)/14)**2)); R(24-w,y,w*2,1,P.grey);} for(let y=40;y<56;y++){const w=Math.round(10*Math.sqrt(Math.max(0,1-((y-48)/8)**2)));R(24-w,y,w*2,1,P.dgreen);} R(8,46,5,3,P.red);R(9,45,3,1,P.ink); R(34,42,5,3,P.blue);R(35,41,3,1,P.ink); for(let x=0;x<48;x+=6)R(x,32,3,1,P.cream); } },
+  { id: 'clashBot', title: 'Learning by Watching', year: '2026', code: 'https://github.com/lemus-D/clashBot',
+    body: ['A bot that plays Clash Royale from the screen. I recorded my own matches and trained a policy to copy them.',
+           'Reading the game was half the work: elixir by matching reference crops, tower HP from how full the health bar is, and OCR only for the clock.'],
+    draw: (c, R) => { R(0,0,48,66,P.green); for(let y=14;y<66;y+=6)for(let x=(y/6)%2?0:6;x<48;x+=12)R(x,y,6,6,P.dgreen); R(0,38,48,5,P.blue); R(10,18,8,8,P.red);R(30,18,8,8,P.red);R(10,52,8,8,P.blue);R(30,52,8,8,P.blue); const box=(x,y,w,h)=>{R(x,y,w,1,P.yellow);R(x,y+h-1,w,1,P.yellow);R(x,y,1,h,P.yellow);R(x+w-1,y,1,h,P.yellow);}; R(21,28,4,5,P.ink); box(19,26,8,9); R(16,46,4,4,P.cream); box(14,44,8,8); } },
+  { id: 'Three Body Problem', title: 'Smaller Steps', dark: true, year: '2025', code: 'https://github.com/lemus-D/3BodyProblem',
+    body: ['A gravity simulator with my own position-Verlet integrator, in C++ with raylib. The sky at the top of this page runs the same physics.',
+           'At a time step of 0.001 the Butterfly orbit missed closing by 16 units. At 0.0001, with ten times the substeps, it closes to 0.005 and still runs at the same frame rate.'],
+    draw: (c, R) => { R(0,0,48,66,P.night); for(let i=0;i<30;i++)R((i*37)%48,(i*23)%66,1,1,P.cream); for(let a=0;a<6.28;a+=.05){const x=24+18*Math.sin(a),y=40+9*Math.sin(2*a);R(Math.round(x),Math.round(y),1,1,P.grey);} [[24,40,P.yellow],[11,34,P.orange],[37,46,P.teal]].forEach(([x,y,col])=>{R(x-1,y-2,3,5,col);R(x-2,y-1,5,3,col);}); } },
+  { id: 'AR Posters', title: 'Posters That Move', year: '2026', play: 'https://lemus-d.github.io/ARPosters/', code: 'https://github.com/lemus-D/ARPosters',
+    body: ['Point a phone at a printed research poster and 3D models and video show up on top of it.',
+           'I set it up as a template, so anyone presenting can drop in their own models and clips without touching the tracking code.'],
+    draw: (c, R) => { R(0,0,48,66,'#d8cbb0'); R(6,18,30,40,P.cream); R(9,22,24,3,P.ink); for(let y=28;y<54;y+=4)R(9,y,20,1,P.grey); R(24,30,18,30,P.ink); R(26,32,14,24,P.teal); R(29,40,8,8,P.orange); R(31,38,8,2,P.yellow); R(37,40,2,8,P.red); } },
+  { id: 'OfflineGames', title: 'No Signal Needed', year: '2026', code: 'https://github.com/lemus-D/OfflineGames',
+    body: ['Small games you install from the browser that keep working with no internet. Sharky, Apex and Yes-General are playable.',
+           'Each one is a web app with a service worker that caches everything on the first load, and none of them counts as done until it passes a written quality bar.'],
+    draw: (c, R) => { R(0,0,48,66,P.teal); R(8,34,32,16,P.ink); R(10,36,28,12,P.deep); R(14,40,6,2,P.cream);R(16,38,2,6,P.cream); R(30,39,3,3,P.red);R(34,42,3,3,P.yellow); for(let i=0;i<3;i++){R(18-i*3,26-i*3,12+i*6,1,P.cream);} R(14,18,22,2,P.red); } },
+  { id: 'YOLO Human Detector', title: 'Someone\'s Here', dark: true, year: '2025', code: 'https://github.com/lemus-D/Yolo-human-detector',
+    body: ['My first detector on a live camera: YOLOv5 on a webcam stream.',
+           'When a person walks into frame it sends me a Telegram message with the photo attached.'],
+    draw: (c, R) => { R(0,0,48,66,P.ink); R(0,52,48,14,P.brown); R(20,26,8,8,P.cream); R(19,34,10,12,P.orange); R(20,46,3,8,P.blue);R(25,46,3,8,P.blue); const g=P.green; R(15,22,18,1,g);R(15,56,18,1,g);R(15,22,1,35,g);R(32,22,1,35,g); R(15,18,14,4,g); R(16,19,12,2,P.ink); } },
+];
+
+const deck = document.getElementById('deck');
+MEMOS.forEach((m, i) => {
+  const b = document.createElement('button');
+  b.className = 'card' + (m.dark ? ' dark' : ''); b.setAttribute('aria-label', 'Open memo: ' + m.id);
+  b.innerHTML = `<canvas></canvas><span class="ctitle">${m.title}</span><span class="cno">${String(i + 1).padStart(2, '0')}</span>`;
+  cover(b.querySelector('canvas'), m.draw);
+  b.onclick = () => openMemo(i);
+  deck.appendChild(b);
+});
+
+const viewer = document.getElementById('viewer'), sheet = document.getElementById('sheet');
+let current = 0;
+function openMemo(i) {
+  current = (i + MEMOS.length) % MEMOS.length;
+  const m = MEMOS[current];
+  sheet.innerHTML = `<div class="card big${m.dark ? ' dark' : ''}"><canvas></canvas><span class="ctitle">${m.title}</span></div>
+    <div><div class="meta">memo ${current + 1}/${MEMOS.length} · ${m.id} · ${m.year}</div><h3>${m.title}</h3>${m.body.map(p => `<p>${p}</p>`).join('')}
+    <div class="links">${m.play ? `<a href="${m.play}">Play it</a>` : ''}<a href="${m.code}">Code</a></div></div>`;
+  cover(sheet.querySelector('canvas'), m.draw);
+  viewer.classList.add('open');
+}
+document.getElementById('prev').onclick = () => openMemo(current - 1);
+document.getElementById('next').onclick = () => openMemo(current + 1);
+document.getElementById('close').onclick = () => viewer.classList.remove('open');
+addEventListener('keydown', (e) => {
+  if (!viewer.classList.contains('open')) return;
+  if (e.key === 'Escape') viewer.classList.remove('open');
+  if (e.key === 'ArrowLeft') openMemo(current - 1);
+  if (e.key === 'ArrowRight') openMemo(current + 1);
+});
+</script>
+</body>
+</html>

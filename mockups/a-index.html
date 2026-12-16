@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup A · Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --ink: #0c0c0c; --paper: #ffffff; --signal: #ff2d1a; --grey: #8a8a8a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; }
+  body { font-family: "Archivo", Helvetica, Arial, sans-serif; font-stretch: 100%; }
+  a { color: inherit; }
+
+  /* Hero: giant name, the orbit runs over it with difference blending */
+  .hero { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  .name {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%);
+    margin: 0; padding: 0 2vw;
+    font-size: 21.5vw; line-height: 0.8; font-weight: 900; font-stretch: 62%;
+    letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap;
+    user-select: none;
+  }
+  .name span { display: block; }
+  .name span + span { text-align: right; }
+  #orbit { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: difference; touch-action: pan-y; cursor: crosshair; }
+
+  .corner { position: absolute; font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 1.45; z-index: 2; pointer-events: none; }
+  .corner a { pointer-events: auto; }
+  .tl { top: 18px; left: 2vw; } .tr { top: 18px; right: 2vw; text-align: right; }
+  .bl { bottom: 18px; left: 2vw; } .br { bottom: 18px; right: 2vw; text-align: right; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--signal); margin-right: 6px; vertical-align: 1px; }
+
+  /* Index */
+  .index { padding: 12vh 2vw 10vh; }
+  .index-head { display: flex; justify-content: space-between; align-items: baseline; font-family: "IBM Plex Mono", monospace; font-size: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+  .row {
+    display: grid; grid-template-columns: 4.5em 1fr auto; align-items: baseline; gap: 2vw;
+    padding: 14px 0 12px; border-bottom: 1px solid #e2e2e2; text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .row .no { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--grey); }
+  .row .title { font-size: clamp(30px, 5.4vw, 76px); font-weight: 800; font-stretch: 70%; text-transform: uppercase; line-height: .95; letter-spacing: -0.01em; }
+  .row .meta { font-family: "IBM Plex Mono", monospace; font-size: 12px; text-align: right; color: var(--grey); }
+  .row .desc { grid-column: 2 / 4; max-width: 620px; font-size: 15px; line-height: 1.5; color: #444; margin-top: 6px; }
+  .row:hover { background: var(--ink); color: var(--paper); }
+  .row:hover .desc, .row:hover .no, .row:hover .meta { color: #bbb; }
+  .row .play { color: var(--signal); }
+
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 0 2vw 14vh; font-size: clamp(22px, 2.6vw, 36px); line-height: 1.15; font-weight: 500; font-stretch: 85%; }
+  .about p { margin: 0; }
+  .about .small { font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 1.6; font-weight: 400; }
+  footer { padding: 20px 2vw 28px; display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 12px; border-top: 1px solid var(--ink); }
+
+  @media (max-width: 700px) {
+    .name { font-size: 27vw; transform: translateY(-58%); }
+    .row { grid-template-columns: 2.6em 1fr; }
+    .row .meta { grid-column: 2; text-align: left; }
+    .row .desc { grid-column: 2; }
+    .about { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <h1 class="name"><span>Darwin</span><span>Lemus</span></h1>
+  <canvas id="orbit" aria-label="Three-body simulation. Tap or drag to add a body."></canvas>
+  <div class="corner tl">Darwin Lemus<br>CS, UNC Chapel Hill<br>Computer vision, Blue Sky Robotics</div>
+  <div class="corner tr"><a href="mailto:lemus@unc.edu">lemus@unc.edu</a><br><a href="https://github.com/lemus-D">GitHub</a></div>
+  <div class="corner bl" id="readout">t 0.00<br>Figure-8, period 6.32</div>
+  <div class="corner br"><span class="dot"></span>Drag anywhere to throw in a body<br><a href="#index">Index ↓</a></div>
+</section>
+
+<section class="index" id="index">
+  <div class="index-head"><span>Index / Selected work</span><span>2025 — 2026</span></div>
+
+  <a class="row" href="https://lemus-d.github.io/DarwinCars/">
+    <span class="no">01</span><span class="title">DarwinCars</span><span class="meta">2026 · Game · <span class="play">Play ↗</span></span>
+    <span class="desc">Kart racer in the browser. Share a four-letter code and race friends from phones or laptops. The host's tab runs the physics; everyone else just sends button presses.</span>
+  </a>
+  <a class="row" href="https://github.com/lemus-D/clashBot">
+    <span class="no">02</span><span class="title">clashBot</span><span class="meta">2026 · Vision / ML</span>
+    <span class="desc">Plays Clash Royale from the screen, with a policy trained on my own recorded matches.</span>
+  </a>
+  <a class="row" href="https://github.com/lemus-D/OfflineGames">
+    <span class="no">03</span><span class="title">OfflineGames</span><span class="meta">2026 · Games</span>
+    <span class="desc">Small games you install from the browser that keep working with no internet.</span>
+  </a>
+  <a class="row" href="https://lemus-d.github.io/ARPosters/">
+    <span class="no">04</span><span class="title">AR Posters</span><span class="meta">2026 · AR · <span class="play">Try ↗</span></span>
+    <span class="desc">Point a phone at a printed research poster and 3D models and video show up on it.</span>
+  </a>
+  <a class="row" href="https://github.com/lemus-D/3BodyProblem">
+    <span class="no">05</span><span class="title">Three Body</span><span class="meta">2025 · Simulation</span>
+    <span class="desc">The C++ original of the thing at the top of this page.</span>
+  </a>
+  <a class="row" href="https://github.com/lemus-D/HackNC2025">
+    <span class="no">06</span><span class="title">HackNC 2025</span><span class="meta">2025 · Hackathon</span>
+    <span class="desc">Upload images or documents, get back what's in them. One weekend.</span>
+  </a>
+  <a class="row" href="https://github.com/lemus-D/Yolo-human-detector">
+    <span class="no">07</span><span class="title">YOLO Detector</span><span class="meta">2025 · Vision</span>
+    <span class="desc">Webcam person detector that messages me a photo when someone walks in.</span>
+  </a>
+</section>
+
+<section class="about">
+  <p>I study CS at UNC and do computer vision at Blue Sky Robotics. I grew up in New York; my parents came from El Salvador and Guatemala.</p>
+  <p class="small">Now<br>Computer vision &amp; AI engineer, Blue Sky Robotics (2026–)<br>CS, UNC Chapel Hill, Gates and Williamson scholar (2024–28)<br>Robotics mentor, build season<br><br>Looking for internships · <a href="mailto:lemus@unc.edu">lemus@unc.edu</a></p>
+</section>
+
+<footer><span>© 2026 Darwin Lemus</span><a href="#">Back to top ↑</a></footer>
+
+<script src="../sim.js"></script>
+<script src="common.js"></script>
+<script>
+  const cv = document.getElementById('orbit');
+  const ctx = cv.getContext('2d');
+  const readout = document.getElementById('readout');
+  let sys = makeSystem(0), W, H, S, dpr, drag = null;
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Big: the orbit should sweep across the whole name
+    S = Math.min(W * 0.42, H * 0.9) / sys.extent;
+  }
+  addEventListener('resize', resize); resize();
+  const toWorld = (x, y) => [(x - W / 2) / S, (y - H / 2) / S];
+  bindFling(cv, () => sys, toWorld, (d) => (drag = d));
+
+  function frame() {
+    advance(sys);
+    for (const b of sys.bodies) { b.trail.push(b.x, b.y); if (b.trail.length > 1300) b.trail.splice(0, 2); }
+    ctx.clearRect(0, 0, W, H);
+    // Drawn in white: with mix-blend-mode: difference it shows black on paper and white on the type.
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const b of sys.bodies) {
+      const t = b.trail; if (t.length < 4) continue;
+      ctx.beginPath(); ctx.moveTo(W / 2 + t[0] * S, H / 2 + t[1] * S);
+      for (let i = 2; i < t.length; i += 2) ctx.lineTo(W / 2 + t[i] * S, H / 2 + t[i + 1] * S);
+      ctx.stroke();
+    }
+    sys.bodies.forEach((b, i) => {
+      const r = Math.max(14, Math.min(40, 16 * Math.cbrt(b.mass))) * (W < 700 ? 0.6 : 1);
+      ctx.fillStyle = i === 0 ? '#00d2e5' : '#fff'; // difference of #00d2e5 on white reads as the red signal colour
+      ctx.beginPath(); ctx.arc(W / 2 + b.x * S, H / 2 + b.y * S, r, 0, 7); ctx.fill();
+    });
+    if (drag) { ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(drag.x0, drag.y0); ctx.lineTo(drag.x1, drag.y1); ctx.stroke(); ctx.setLineDash([]); }
+    readout.innerHTML = `t ${sys.t.toFixed(2)}<br>${sys.preset.name}${sys.preset.period ? ', period ' + sys.preset.period.toFixed(2) : ''} · ${sys.bodies.length} bodies`;
+    requestAnimationFrame(frame);
+  }
+  frame();
+</script>
+</body>
+</html>

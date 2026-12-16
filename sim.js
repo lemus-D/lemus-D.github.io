@@ -161,10 +161,8 @@ class ThreeBodySim {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.w = rect.width;
     this.h = rect.height;
-    // Off-centre on wide screens so the orbit doesn't sit under the name.
-    const wide = this.w / this.h > 1.2;
-    this.cx = this.w * (wide ? 0.58 : 0.5);
-    this.cy = this.h * (wide ? 0.42 : 0.38);
+    this.cx = this.w * 0.5;
+    this.cy = this.h * 0.5;
   }
 
   /** Fit the preset's initial extent to the canvas so every preset frames nicely. */
